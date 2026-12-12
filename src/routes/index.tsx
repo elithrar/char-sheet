@@ -262,7 +262,7 @@ function normalizeSheetState(value: unknown): CharacterSheetState {
 
 function CharacterSheet() {
 	const fileInputRef = useRef<HTMLInputElement>(null)
-	const hasLoadedSavedSheet = useRef(false)
+	const [hasLoadedSavedSheet, setHasLoadedSavedSheet] = useState(false)
 	const [characterName, setCharacterName] = useState(DEFAULT_STATE.characterName)
 	const [characterClass, setCharacterClass] = useState(DEFAULT_STATE.characterClass)
 	const [level, setLevel] = useState(DEFAULT_STATE.level)
@@ -356,13 +356,14 @@ function CharacterSheet() {
 			setSaveStatus(sharedSheet ? 'Loaded from share link' : 'Loaded saved sheet')
 		}
 
-		hasLoadedSavedSheet.current = true
+		setHasLoadedSavedSheet(true)
 	}, [])
 
 	useEffect(() => {
-		if (!hasLoadedSavedSheet.current) return
+		// Wait until restored values have rendered before saving, including in Strict Mode.
+		if (!hasLoadedSavedSheet) return
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sheetState))
-	}, [sheetState])
+	}, [hasLoadedSavedSheet, sheetState])
 
 	// Get selected race data
 	const selectedRace = useMemo(() => {
